@@ -5,6 +5,12 @@ const jwt = require("jsonwebtoken");
 
 const AUTH_TOKEN_EXPIRY = "1d";
 const AUTH_COOKIE_MAX_AGE = 24 * 60 * 60 * 1000;
+const AUTH_COOKIE_OPTIONS = {
+    httpOnly: true,
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/"
+};
 
 function issueAuthToken(res, id) {
     const token = jwt.sign(
@@ -14,19 +20,13 @@ function issueAuthToken(res, id) {
     );
 
     res.cookie("token", token, {
-        httpOnly: true,
-        sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
+        ...AUTH_COOKIE_OPTIONS,
         maxAge: AUTH_COOKIE_MAX_AGE
     });
 }
 
 function clearAuthCookie(res) {
-    res.clearCookie("token", {
-        httpOnly: true,
-        sameSite: "lax",
-        secure: process.env.NODE_ENV === "production"
-    });
+    res.clearCookie("token", AUTH_COOKIE_OPTIONS);
 }
 
 async function registerUser(req, res) {
